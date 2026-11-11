@@ -63,6 +63,13 @@ From within the desired project directory, run the following command:
 ./mvnw clean quarkus:dev
 ```
 
+## Container registries
+A prebuilt container image to test the Outbox Pattern is currently hosted on the following platforms:
+
+* [GitHub Container Registry](https://github.com/users/StevenJDH/packages/container/package/outbox-pattern)
+
+To use, run `make start-all` or `docker compose --profile rest-example up -d`. See the `local` folder [README](../local/README.md) for more details.
+
 ## Contributing
 Thanks for your interest in contributing! There are many ways to contribute to this project. Get started [here](https://github.com/StevenJDH/.github/blob/main/docs/CONTRIBUTING.md).
 

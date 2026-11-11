@@ -15,11 +15,14 @@ This section of the repository is for quickly bringing up the dependant services
 
 ## Usage
 
+> [!TIP]
+> Use `make` or `make help` for a full list of commands. Running `make start-all` or `docker-compose --profile rest-example up -d` use the prebuilt example REST service in conjunction with the default service so that a java build isn't required.
+
 ### Makefile approach
 From the root of this repository, run the following commands:
 
 ```bash
-make start [app=quarkus] # Default is Spring Boot.
+make <start | start-all> [app=quarkus] # Default is Spring Boot.
 make logs [name=<kafka|postgres|debezium|debezium-configurer|schemaregistry|akhq|kafka-ui|zipkin|otel-collector|rest-example>]
 make run # Runs one of the examples.
 make stop # Or 'make clean' to stop and remove image cache used.
@@ -28,12 +31,18 @@ make stop # Or 'make clean' to stop and remove image cache used.
 ### Docker Compose approach
 
 ```bash
-docker-compose up -d
-docker-compose logs [kafka|postgres|debezium|debezium-configurer|kafka-ui|zipkin|otel-collector|rest-example]
+docker compose up -d
+docker compose logs [kafka|postgres|debezium|debezium-configurer|kafka-ui|zipkin|otel-collector|rest-example]
 pushd ../_examples/<example>/
 ./mvnw spring-boot:run -Dspring-boot.run.profiles=local
 popd # Pops back to the local folder.
-docker-compose down --volumes --remove-orphans --timeout 20
+docker compose down --volumes --remove-orphans --timeout 20
+
+# OR
+
+docker compose --profile rest-example up -d
+docker compose --profile rest-example logs [kafka|postgres|debezium|debezium-configurer|kafka-ui|zipkin|otel-collector|rest-example]
+docker compose --profile rest-example down --volumes --remove-orphans --timeout 20
 ```
 
 ## Cleanup idle DB connections
