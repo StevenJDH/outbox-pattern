@@ -35,28 +35,33 @@ name ?=
 # Default target.
 .DEFAULT_GOAL := help
 
+# Let Make print the table so the shell cannot collapse the column spacing.
+define HELP_TEXT
+
+Outbox Pattern makefile commands:
+
+  make start               Start default Docker Compose services.
+  make start-all           Start all services including rest-example.
+  make logs                Follow logs from all Compose services.
+  make logs name=kafka-ui  Follow logs for a specific service.
+  make build [Options]     Build the selected Maven project.
+  make run [Options]       Run the selected example.
+  make compile             Build the Quarkus native Docker image.
+  make stop                Stop containers and remove volumes.
+  make cleanup             Remove containers, volumes and service images.
+  make full-pipeline       Start default services and run the example.
+  make all                 Alias for full-pipeline.
+
+Options:
+
+  app=spring               Select Spring Boot (default)
+  app=quarkus              Select Quarkus
+endef
+
 # Display available commands.
-.PHONY: help
 help:
+	$(info $(HELP_TEXT))
 	@$(BLANK_LINE)
-	@echo Outbox Pattern makefile commands:
-	@$(BLANK_LINE)
-	@echo   make start               Start default Docker Compose services.
-	@echo   make start-all           Start all services including rest-example.
-	@echo   make logs                Follow logs from all Compose services.
-	@echo   make logs name=kafka-ui  Follow logs for a specific service.
-	@echo   make build [Options]     Build the selected Maven project.
-	@echo   make run [Options]       Run the selected example.
-	@echo   make compile             Build the Quarkus native Docker image.
-	@echo   make stop                Stop containers and remove volumes.
-	@echo   make cleanup             Remove containers, volumes and service images.
-	@echo   make full-pipeline       Start default services and run the example.
-	@echo   make all                 Alias for full-pipeline.
-	@$(BLANK_LINE)
-	@echo Options:
-	@$(BLANK_LINE)
-	@echo   app=spring               Select Spring Boot (default)
-	@echo   app=quarkus              Select Quarkus
 
 # A shorter alias to run the full pipeline.
 .PHONY: all
