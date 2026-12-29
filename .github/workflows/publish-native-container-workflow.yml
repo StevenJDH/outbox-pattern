@@ -50,9 +50,11 @@ jobs:
         with:
           images: |
             ghcr.io/${{ github.repository }},enable=true
+          flavor: |
+            latest=false
           tags: |
-            type=ref,event=branch
-            type=sha
+            type=ref,event=branch,enable={{is_not_default_branch}}
+            type=sha,prefix={{branch}}-sha-,enable=true
             type=raw,value=latest,enable={{is_default_branch}}
 
       - name: Login to GHCR
