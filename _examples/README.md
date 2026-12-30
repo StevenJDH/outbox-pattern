@@ -68,7 +68,8 @@ A prebuilt container image to test the Outbox Pattern is currently hosted on the
 
 * [GitHub Container Registry](https://github.com/users/StevenJDH/packages/container/package/outbox-pattern)
 
-To use, run `make start-all` or `docker compose --profile rest-example up -d`. See the `local` folder [README](../local/README.md) for more details.
+> [!TIP]
+> To use, run `make start-all` or `docker compose --profile rest-example up -d`. See the `local` folder [README](../local/) for more details.
 
 ## Contributing
 Thanks for your interest in contributing! There are many ways to contribute to this project. Get started [here](https://github.com/StevenJDH/.github/blob/main/docs/CONTRIBUTING.md).
