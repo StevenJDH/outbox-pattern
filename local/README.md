@@ -21,9 +21,9 @@ Use one of the approaches below to spin up  a local environment. Running `make s
 From the root of this repository, run the following commands:
 
 ```bash
-make start [app=quarkus] # Default is Spring Boot.
+make start
 make logs [name=<kafka|postgres|debezium|debezium-configurer|schemaregistry|akhq|kafka-ui|zipkin|otel-collector|rest-example>]
-make run # Runs one of the examples.
+make run [app=quarkus] # Default is Spring Boot.
 make stop # Or 'make clean' to stop and remove image cache used.
 
 # OR
