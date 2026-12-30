@@ -3,7 +3,7 @@
 ![Maintenance](https://img.shields.io/badge/yes-4FCA21?label=maintained&style=flat)
 ![GitHub](https://img.shields.io/github/license/StevenJDH/outbox-pattern)
 
-This section of the repository is for quickly bringing up the dependant services needed for testing the outbox pattern.
+This section of the repository is for quickly bringing up the dependent services needed for testing the outbox pattern.
 
 [![Buy me a coffee](https://img.shields.io/static/v1?label=Buy%20me%20a&message=coffee&color=important&style=flat&logo=buy-me-a-coffee&logoColor=white)](https://www.buymeacoffee.com/stevenjdh)
 
@@ -15,18 +15,26 @@ This section of the repository is for quickly bringing up the dependant services
 
 ## Usage
 
-> [!TIP]
-> Use `make` or `make help` for a full list of commands. Running `make start-all` or `docker-compose --profile rest-example up -d` use the prebuilt example REST service in conjunction with the default service so that a java build isn't required.
+Use one of the approaches below to spin up  a local environment. Running `make start-all` or `docker-compose --profile rest-example up -d` will also run the prebuilt REST service example in conjunction with the default services so that a java build isn't required.
 
 ### Makefile approach
 From the root of this repository, run the following commands:
 
 ```bash
-make <start | start-all> [app=quarkus] # Default is Spring Boot.
+make start [app=quarkus] # Default is Spring Boot.
 make logs [name=<kafka|postgres|debezium|debezium-configurer|schemaregistry|akhq|kafka-ui|zipkin|otel-collector|rest-example>]
 make run # Runs one of the examples.
 make stop # Or 'make clean' to stop and remove image cache used.
+
+# OR
+
+make start-all # The prebuilt REST service is based on Quarkus.
+make logs [name=<kafka|postgres|debezium|debezium-configurer|schemaregistry|akhq|kafka-ui|zipkin|otel-collector|rest-example>]
+make stop # Or 'make clean' to stop and remove image cache used.
 ```
+
+> [!TIP]
+> Use `make` or `make help` for a full list of commands. 
 
 ### Docker Compose approach
 
