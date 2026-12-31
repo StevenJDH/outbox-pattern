@@ -74,4 +74,5 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           provenance: 'false'
         env:
-          DOCKER_BUILD_SUMMARY: true
+          DOCKER_BUILD_SUMMARY: 'true'
+          DOCKER_BUILD_RECORD_UPLOAD: 'false'
