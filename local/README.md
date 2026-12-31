@@ -3,7 +3,7 @@
 ![Maintenance](https://img.shields.io/badge/yes-4FCA21?label=maintained&style=flat)
 ![GitHub](https://img.shields.io/github/license/StevenJDH/outbox-pattern)
 
-This section of the repository is for quickly bringing up the dependant services needed for testing the outbox pattern.
+This section of the repository is for quickly bringing up the dependent services needed for testing the outbox pattern.
 
 [![Buy me a coffee](https://img.shields.io/static/v1?label=Buy%20me%20a&message=coffee&color=important&style=flat&logo=buy-me-a-coffee&logoColor=white)](https://www.buymeacoffee.com/stevenjdh)
 
@@ -15,25 +15,42 @@ This section of the repository is for quickly bringing up the dependant services
 
 ## Usage
 
+Use one of the approaches below to spin up  a local environment. Running `make start-all` or `docker-compose --profile rest-example up -d` will also run the prebuilt REST service example in conjunction with the default services so that a java build isn't required.
+
 ### Makefile approach
 From the root of this repository, run the following commands:
 
 ```bash
-make start [app=quarkus] # Default is Spring Boot.
-make logs [name=<kafka|postgres|debezium|debezium-configurer|schemaregistry|akhq|kafka-ui|zipkin|otel-collector|outbox-pattern>]
-make run # Runs one of the examples.
+make start
+make logs [name=<kafka|postgres|debezium|debezium-configurer|schemaregistry|akhq|kafka-ui|zipkin|otel-collector|rest-example>]
+make run [app=quarkus] # Default is Spring Boot.
+make stop # Or 'make clean' to stop and remove image cache used.
+
+# OR
+
+make start-all # The prebuilt REST service is based on Quarkus.
+make logs [name=<kafka|postgres|debezium|debezium-configurer|schemaregistry|akhq|kafka-ui|zipkin|otel-collector|rest-example>]
 make stop # Or 'make clean' to stop and remove image cache used.
 ```
+
+> [!TIP]
+> Use `make` or `make help` for a full list of commands. 
 
 ### Docker Compose approach
 
 ```bash
-docker-compose up -d
-docker-compose logs [kafka|postgres|debezium|debezium-configurer|kafka-ui|zipkin|otel-collector|outbox-pattern]
+docker compose up -d
+docker compose logs [kafka|postgres|debezium|debezium-configurer|kafka-ui|zipkin|otel-collector|rest-example]
 pushd ../_examples/<example>/
 ./mvnw spring-boot:run -Dspring-boot.run.profiles=local
 popd # Pops back to the local folder.
-docker-compose down --volumes --remove-orphans --timeout 20
+docker compose down --volumes --remove-orphans --timeout 20
+
+# OR
+
+docker compose --profile rest-example up -d
+docker compose --profile rest-example logs [kafka|postgres|debezium|debezium-configurer|kafka-ui|zipkin|otel-collector|rest-example]
+docker compose --profile rest-example down --volumes --remove-orphans --timeout 20
 ```
 
 ## Cleanup idle DB connections

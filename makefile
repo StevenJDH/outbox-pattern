@@ -8,8 +8,10 @@
 # Variables
 MVN=mvnw
 DOCKER=docker
-DOCKER_COMPOSE=docker-compose
+DOCKER_COMPOSE=$(DOCKER) compose
 PROJECT_NAME=outbox-pattern
+COMPOSE_FILE=./local/docker-compose.yaml
+COMPOSE=$(DOCKER_COMPOSE) --project-name $(PROJECT_NAME) -f $(COMPOSE_FILE)
 
 SPRING_BOOT_DIR=_examples/Java - Spring Boot (Layered)
 QUARKUS_DIR=_examples/Java - Quarkus (DDD)
@@ -22,42 +24,86 @@ TARGET_EXAMPLE_DIR=${QUARKUS_DIR}
 EXAMPLE_RUN_GOAL=clean quarkus:dev
 endif
 
+ifeq ($(OS),Windows_NT)
+BLANK_LINE=cmd /c echo.
+else
+BLANK_LINE=printf '\n'
+endif
+
+name ?=
+
 # Default target.
+.DEFAULT_GOAL := help
+
+# Let Make print the table so the shell cannot collapse the column spacing.
+define HELP_TEXT
+
+Outbox Pattern makefile commands:
+
+  make start               Start default Docker Compose services.
+  make start-all           Start all services including rest-example.
+  make logs                Follow logs from all Compose services.
+  make logs name=kafka-ui  Follow logs for a specific service.
+  make build [Options]     Build the selected Maven project.
+  make run [Options]       Run the selected example.
+  make compile             Build the Quarkus native Docker image.
+  make stop                Stop containers and remove volumes.
+  make cleanup             Remove containers, volumes and service images.
+  make full-pipeline       Start default services and run the example.
+  make all                 Alias for full-pipeline.
+
+Options:
+
+  app=spring               Select Spring Boot (default)
+  app=quarkus              Select Quarkus
+endef
+
+# Display available commands.
+help:
+	$(info $(HELP_TEXT))
+	@$(BLANK_LINE)
+
+# A shorter alias to run the full pipeline.
 .PHONY: all
 all: full-pipeline
 
 # Start Docker Compose services.
 .PHONY: start
 start:
-	$(DOCKER_COMPOSE) --project-name $(PROJECT_NAME) -f ./local/docker-compose.yaml up -d
+	$(COMPOSE) up -d
+
+# Start Docker Compose services.
+.PHONY: start-all
+start-all:
+	$(COMPOSE) --profile rest-example up -d
 
 # Stream all logs or for a specific service, e.g., make logs name=kafka-ui.
 .PHONY: logs
 logs:
-	$(DOCKER_COMPOSE) --project-name $(PROJECT_NAME) -f ./local/docker-compose.yaml logs --follow $(name)
+	$(COMPOSE) --profile rest-example logs --follow $(name)
 
 # Build Maven project.
 .PHONY: build
 build:
-	cd $(TARGET_EXAMPLE_DIR) && \
+	cd "$(TARGET_EXAMPLE_DIR)" && \
 	$(MVN) clean package -DskipTests
 
 # Run Maven project (you can change this to whatever you need, e.g., run a Java class, tests, etc.).
 .PHONY: run
 run:
-	cd $(TARGET_EXAMPLE_DIR) && \
+	cd "$(TARGET_EXAMPLE_DIR)" && \
 	$(MVN) $(EXAMPLE_RUN_GOAL)
 
 # Compile Quarkus native image using multi-stage Dockerfile.
 .PHONY: compile
 compile:
-	cd $(QUARKUS_DIR) && \
+	cd "$(QUARKUS_DIR)" && \
 	$(MVN) git-commit-id:revision && \
 	$(DOCKER) build -f src/main/docker/Dockerfile.native-micro-multistage -t stevenjdh/outbox-pattern .
 
 .PHONY: docker-down
 docker-down:
-	$(DOCKER_COMPOSE) --project-name $(PROJECT_NAME) -f ./local/docker-compose.yaml down --volumes --remove-orphans --timeout 20 $(FLAGS)
+	$(COMPOSE) --profile rest-example down --volumes --remove-orphans --timeout 20 $(FLAGS)
 
 # Stop Docker Compose services with a grace period before forcefully stopping.
 .PHONY: stop

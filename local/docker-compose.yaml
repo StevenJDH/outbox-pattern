@@ -7,7 +7,7 @@
 
 services:
   kafka:
-    image: confluentinc/cp-kafka:8.2.2 # Based on Kafka 4.2.x.
+    image: confluentinc/cp-kafka:8.3.1 # Based on Kafka 4.3.x.
     hostname: kafka
     user: root
     ports:
@@ -44,6 +44,7 @@ services:
 
   postgres:
     image: quay.io/debezium/postgres:18-alpine
+    pull_policy: always
     hostname: postgres
     ports:
       - "5432:5432"
@@ -65,7 +66,7 @@ services:
       - ./init.sql:/docker-entrypoint-initdb.d/init.sql
 
   debezium:
-    image: quay.io/debezium/connect:3.5.2.Final
+    image: quay.io/debezium/connect:3.7.0.Final
     hostname: debezium
     depends_on:
       kafka:
@@ -105,7 +106,7 @@ services:
       - ./otel/opentelemetry-javaagent.jar:/otel/opentelemetry-javaagent.jar
 
   debezium-configurer:
-    image: curlimages/curl:8.21.0
+    image: curlimages/curl:8.23.0
     depends_on:
       postgres:
         condition: service_healthy
@@ -123,7 +124,7 @@ services:
       - ./init-connector.json:/init-connector.json
 
   schemaregistry:
-    image: confluentinc/cp-schema-registry:8.2.2
+    image: confluentinc/cp-schema-registry:8.3.1
     hostname: schemaregistry
     ports:
       - "8081:8081"
@@ -138,15 +139,25 @@ services:
       SCHEMA_REGISTRY_SCHEMA_REGISTRY_INTER_INSTANCE_PROTOCOL: "http"
       SCHEMA_REGISTRY_LOG4J_ROOT_LOGLEVEL: INFO
       SCHEMA_REGISTRY_KAFKASTORE_TOPIC: _schemas
+    # Can no longer do ["CMD", "curl", "-fsS", "http://schemaregistry:8081/subjects"] because of harden image.
+    # We use same check as before without resorting to ["CMD", "bash", "-c", "echo > /dev/tcp/schemaregistry/8081"].
     healthcheck:
-      test: ["CMD", "curl", "-fsS", "http://schemaregistry:8081/subjects"]
+      test:
+        - CMD
+        - bash
+        - -c
+        - |
+          exec 3<>/dev/tcp/schemaregistry/8081 || exit 1
+          printf 'GET /subjects HTTP/1.1\r\nHost: schemaregistry\r\nConnection: close\r\n\r\n' >&3 || exit 1
+          IFS= read -r -t 3 status <&3 || exit 1
+          [[ "$$status" == HTTP/*" 200 "* ]]
       interval: 10s
       timeout: 5s
       retries: 12
       start_period: 20s
 
   # akhq:
-  #   image: tchiotludo/akhq:0.27.1
+  #   image: tchiotludo/akhq:0.28.0
   #   hostname: akhq
   #   ports:
   #     - "8080:8080"
@@ -219,7 +230,7 @@ services:
   
   # Used for OTLP → Collector → Zipkin to keep app OTLP-native and to support more backends.
   otel-collector:
-    image: otel/opentelemetry-collector:0.156.0
+    image: otel/opentelemetry-collector:0.164.0
     hostname: otel-collector
     ports:
       - "4317:4317" # OTLP/gRPC
@@ -233,7 +244,7 @@ services:
 
   # Health check done here because otel-collector does not have curl, wget, nc, or similar tools. 
   otel-collector-healthcheck:
-    image: nginx:1.30.4-alpine-slim
+    image: nginx:1.31.8-alpine-slim
     depends_on:
       - otel-collector
     healthcheck:
@@ -242,23 +253,41 @@ services:
       timeout: 5s
       retries: 12
 
-  # outbox-pattern:
-  #   image: stevenjdh/outbox-pattern
-  #   depends_on:
-  #     postgres:
-  #       condition: service_healthy
-  #     debezium-configurer:
-  #       condition: service_started
-  #     otel-collector-healthcheck:
-  #       condition: service_healthy
-  #   ports:
-  #     - "9080:9080"
-  #     - "9081:9081"
-  #   environment:
-  #     QUARKUS_DATASOURCE_JDBC_URL: jdbc:postgresql://postgres:5432/orders_db
-  #     QUARKUS_DATASOURCE_USERNAME: postgres
-  #     QUARKUS_DATASOURCE_PASSWORD: password
-  #     QUARKUS_OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4317
+  rest-example:
+    profiles: [rest-example]
+    # Use 'stevenjdh/outbox-pattern:latest` for locally built images.
+    image: ghcr.io/stevenjdh/outbox-pattern:latest
+    pull_policy: always
+    depends_on:
+      postgres:
+        condition: service_healthy
+      debezium-configurer:
+        condition: service_started
+      otel-collector-healthcheck:
+        condition: service_healthy
+    ports:
+      - "9080:9080"
+      - "9081:9081"
+    environment:
+      QUARKUS_DATASOURCE_JDBC_URL: jdbc:postgresql://postgres:5432/orders_db
+      QUARKUS_DATASOURCE_USERNAME: postgres
+      QUARKUS_DATASOURCE_PASSWORD: password
+      QUARKUS_OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4317
+    healthcheck:
+      test:
+        - CMD
+        - bash
+        - -c
+        - |
+          exec 3<>/dev/tcp/127.0.0.1/9081 || exit 1
+          printf 'GET /management/health/readiness HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3 || exit 1
+          IFS= read -r -t 3 status <&3 || exit 1
+          [[ "$$status" == HTTP/*" 200 "* ]]
+      interval: 5s
+      timeout: 2s
+      retries: 3
+      start_period: 3s
+      start_interval: 1s
 
 volumes:
   kafka_data:

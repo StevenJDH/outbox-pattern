@@ -19,7 +19,7 @@
     <packaging>quarkus</packaging>
 
     <properties>
-        <java.version>21</java.version>
+        <java.version>25</java.version>
         <maven.compiler.release>${java.version}</maven.compiler.release>
         <encoding>UTF-8</encoding>
         <project.build.sourceEncoding>${encoding}</project.build.sourceEncoding>
@@ -30,14 +30,14 @@
         <skipITs>true</skipITs>
         <skipGitCommitId>false</skipGitCommitId>
         <!-- Dependency versions -->
-        <quarkus.platform.version>3.37.2</quarkus.platform.version>
+        <quarkus.platform.version>3.40.1.1</quarkus.platform.version>
         <mapstruct.version>1.6.3</mapstruct.version>
-        <hypersistence-utils.version>3.15.4</hypersistence-utils.version>
+        <hypersistence-utils.version>3.16.0</hypersistence-utils.version>
         <assertj-core.version>3.27.7</assertj-core.version>
         <!-- Plugin Versions -->
-        <compiler-plugin.version>3.15.0</compiler-plugin.version>
-        <surefire-plugin.version>3.5.6</surefire-plugin.version>
-        <git-commit-id.version>10.0.0</git-commit-id.version>
+        <compiler-plugin.version>3.16.0</compiler-plugin.version>
+        <surefire-plugin.version>3.6.1</surefire-plugin.version>
+        <git-commit-id.version>10.0.1</git-commit-id.version>
         <maven-enforcer.version>3.6.3</maven-enforcer.version>
     </properties>
 
@@ -72,6 +72,11 @@
         <dependency>
             <groupId>io.debezium</groupId>
             <artifactId>debezium-quarkus-outbox</artifactId>
+            <!--
+                Workaround. Overrides older version in BOM to include fix
+                https://github.com/debezium/debezium-quarkus/pull/70 for OTEL.
+            -->
+            <version>3.7.0.Final</version>
         </dependency>
         <dependency>
             <groupId>io.quarkus</groupId>
@@ -80,7 +85,7 @@
         <!-- 
             Workaround. Not using hypersistence-utils-hibernate-73 for Hibernate 7.4 because
             that uses Jackson 3x and Quarkus is still using 2x.
-          -->
+        -->
         <dependency>
             <groupId>io.hypersistence</groupId>
             <artifactId>hypersistence-utils-hibernate-71</artifactId>
@@ -165,6 +170,13 @@
                 <artifactId>quarkus-maven-plugin</artifactId>
                 <version>${quarkus.platform.version}</version>
                 <extensions>true</extensions>
+                <configuration>
+                    <!--
+                        Workaround. Removes unnamed module warnings from maven cli that
+                        appear with Java 25 until a fix covering them all is released.
+                    --> 
+                    <jvmArgs>--enable-native-access=ALL-UNNAMED</jvmArgs>
+                </configuration>
             </plugin>
             <plugin>
                 <artifactId>maven-compiler-plugin</artifactId>
@@ -172,9 +184,23 @@
                 <configuration>
                     <parameters>true</parameters>
                     <release>${java.version}</release>
-                    <compilerArgument>-Xlint:unchecked</compilerArgument>
-                    <!-- Suppresses annotation processing warning message. -->
-                    <compilerArgument>-Xlint:-options</compilerArgument>
+                    <!-- 
+                        Since Java 23, the Java compiler no longer automatically
+                        discovers and runs annotation processors from the
+                        classpath by default, so we explictly reference mapstruct.
+                    -->
+                    <annotationProcessorPaths>
+                        <path>
+                            <groupId>org.mapstruct</groupId>
+                            <artifactId>mapstruct-processor</artifactId>
+                            <version>${mapstruct.version}</version>
+                        </path>
+                    </annotationProcessorPaths>
+                    <compilerArgs>
+                        <arg>-Xlint:unchecked</arg>
+                        <!-- Suppresses annotation processing warning message. -->
+                        <arg>-Xlint:-options</arg>
+                    </compilerArgs>
                 </configuration>
             </plugin>
             <plugin>
@@ -254,7 +280,7 @@
                         <configuration>
                             <rules>
                                 <requireJavaVersion>
-                                    <version>[21.0,)</version>
+                                    <version>[25.0,)</version>
                                 </requireJavaVersion>
                                 <requireJavaVendor>
                                     <level>ERROR</level>
@@ -266,7 +292,7 @@
                                 </requireJavaVendor>
                                 <requireMavenVersion>
                                     <level>WARN</level>
-                                    <version>[3.9.5,)</version>
+                                    <version>[3.9.16,)</version>
                                 </requireMavenVersion>
                             </rules>
                         </configuration>

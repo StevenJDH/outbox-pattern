@@ -1,5 +1,6 @@
 # Outbox Pattern :: Examples
 
+[![publish](https://github.com/StevenJDH/outbox-pattern/actions/workflows/publish-native-container-workflow.yml/badge.svg)](https://github.com/StevenJDH/outbox-pattern/pkgs/container/outbox-pattern)
 ![Maintenance](https://img.shields.io/badge/yes-4FCA21?label=maintained&style=flat)
 ![GitHub](https://img.shields.io/github/license/StevenJDH/outbox-pattern)
 
@@ -9,7 +10,7 @@ A collection of code examples that use the Outbox Pattern. The Spring Boot and Q
 
 ## Prerequisites
 
-* Java 21+ ([Temurin/Adopt](https://adoptium.net)) OpenJDK for compiling.
+* Java 25+ ([Temurin/Adopt](https://adoptium.net)) OpenJDK for compiling.
 * make CLI 3+ for convenience. Windows users can install from [here](https://gnuwin32.sourceforge.net/packages/make.htm), and add the bin folder to the system `PATH`.
 * Optional: [Docker](https://www.docker.com/products/docker-desktop)/[Rancher](https://rancherdesktop.io) Desktop for building containers.
 
@@ -61,6 +62,14 @@ From within the desired project directory, run the following command:
 # Quarkus
 ./mvnw clean quarkus:dev
 ```
+
+## Container registries
+A prebuilt container image to test the Outbox Pattern is currently hosted on the following platforms:
+
+* [GitHub Container Registry](https://github.com/users/StevenJDH/packages/container/package/outbox-pattern)
+
+> [!TIP]
+> To use, run `make start-all` or `docker compose --profile rest-example up -d`. See the `local` folder [README](../local/) for more details.
 
 ## Contributing
 Thanks for your interest in contributing! There are many ways to contribute to this project. Get started [here](https://github.com/StevenJDH/.github/blob/main/docs/CONTRIBUTING.md).
